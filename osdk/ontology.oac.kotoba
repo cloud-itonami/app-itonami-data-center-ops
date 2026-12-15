@@ -1,0 +1,111 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-data-center-ops
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.datacenterops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-data-center-ops")
+  (:iri-base "https://itonami.cloud/ns/data-center-ops#")
+
+  (class :data-center-ops/Facility
+    (:extends [:kotoba/Resource])
+    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:primary-key :data-center-ops/entityId)
+    (:required [:data-center-ops/entityId :data-center-ops/facilityCode :data-center-ops/region :data-center-ops/capacityKw :data-center-ops/operationalStatus :data-center-ops/lastAuditTimestamp])
+    (:invariant "A Facility in decommissioned state must have zero active Racks and zero associated PowerZones with current load.")
+    (:meaning "Governs the state transitions of a Facility through its operational lifecycle."))
+
+  (class :data-center-ops/Rack
+    (:extends [:kotoba/Resource])
+    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:primary-key :data-center-ops/entityId)
+    (:required [:data-center-ops/entityId :data-center-ops/rackLabel :data-center-ops/slotCount :data-center-ops/occupiedSlots :data-center-ops/coolingClass :data-center-ops/powerZoneId])
+    (:invariant "currentLoadKw must never exceed maxLoadKw; if it does, an alert is raised and the zone is flagged as overloaded.")
+    (:meaning "Enforces load-balancing constraints within a PowerZone."))
+
+  (class :data-center-ops/PowerZone
+    (:extends [:kotoba/Resource])
+    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:primary-key :data-center-ops/entityId)
+    (:required [:data-center-ops/entityId :data-center-ops/zoneCode :data-center-ops/redundancyTier :data-center-ops/currentLoadKw :data-center-ops/maxLoadKw :data-center-ops/feedSource])
+    (:invariant "Every DependencyNode edge must reference existing nodes; orphaned edges are pruned during collectGlobal.")
+    (:meaning "Maintains referential integrity of the service dependency graph."))
+
+  (class :data-center-ops/DependencyNode
+    (:extends [:kotoba/Resource])
+    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:primary-key :data-center-ops/entityId)
+    (:required [:data-center-ops/entityId :data-center-ops/serviceName :data-center-ops/nodeType :data-center-ops/criticality :data-center-ops/lastHealthCheck :data-center-ops/isHealthy])
+    (:invariant "When breachCount exceeds zero, the associated SlaAgreement must be linked to at least one CoverageReport for root-cause analysis.")
+    (:meaning "Manages escalation logic when SLA thresholds are violated."))
+
+  (class :data-center-ops/SlaAgreement
+    (:extends [:kotoba/Resource])
+    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:primary-key :data-center-ops/entityId)
+    (:required [:data-center-ops/entityId :data-center-ops/slaTier :data-center-ops/uptimeTargetPct :data-center-ops/latencyTargetMs :data-center-ops/currentUptimePct :data-center-ops/breachCount])
+    (:invariant "coveragePct must be at least 95.0 for any CoverageReport; reports below this threshold trigger a remediation action.")
+    (:meaning "Ensures observability coverage meets minimum thresholds."))
+
+  (class :data-center-ops/CoverageReport
+    (:extends [:kotoba/Resource])
+    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:primary-key :data-center-ops/entityId)
+    (:required [:data-center-ops/entityId :data-center-ops/reportDate :data-center-ops/coveragePct :data-center-ops/gapCount :data-center-ops/generatedBy])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A generated report summarizing monitoring and observability coverage across facilities, racks, and dependency nodes."))
+
+  (relation :data-center-ops/facilityContainsRack
+    (:from :data-center-ops/Facility)
+    (:to :data-center-ops/Rack)
+    (:foreign-key :data-center-ops/entityId))
+
+  (relation :data-center-ops/rackAssignedToPowerZone
+    (:from :data-center-ops/Rack)
+    (:to :data-center-ops/PowerZone)
+    (:foreign-key :data-center-ops/entityId))
+
+  (relation :data-center-ops/facilityCoveredBySla
+    (:from :data-center-ops/Facility)
+    (:to :data-center-ops/SlaAgreement)
+    (:foreign-key :data-center-ops/entityId))
+
+  (relation :data-center-ops/coverageReportCoversFacility
+    (:from :data-center-ops/CoverageReport)
+    (:to :data-center-ops/Facility)
+    (:foreign-key :data-center-ops/entityId))
+
+  (action :data-center-ops/seed-baseline-dependency
+    (:target :data-center-ops/DependencyNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initializes the dependency graph baseline by creating or updating dependency nodes from the seedBaseline lexicon, establishing the canonical service topology."))
+
+  (action :data-center-ops/collect-global-topology
+    (:target :data-center-ops/DependencyNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Aggregates dependency edges and nodes across all facilities using the collectGlobal lexicon to build a unified reverse topology view."))
+
+  (action :data-center-ops/update-facility-status
+    (:target :data-center-ops/Facility)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a facility's operational status and records the audit timestamp, triggered by infrastructure monitoring events."))
+
+  (action :data-center-ops/evaluate-sla-compliance
+    (:target :data-center-ops/SlaAgreement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Recalculates current uptime and breach counts against SLA targets using the getSlaSummary lexicon, flagging any threshold violations."))
+
+  (action :data-center-ops/generate-coverage-report
+    (:target :data-center-ops/CoverageReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Produces a new coverage report by scanning all facilities and dependency nodes, computing instrumentation gaps via the coverage.get lexicon."))
+
+)
