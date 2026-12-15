@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-data-center-ops-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiDataCenterOps",
+  "ontologySha256": "31a9c6a7d44a950f080da0066414d42a6d1414aba9cebcdf425541a9f300a54c",
+  "ontologyMetadataSha256": "2dab48c32a2e7d4862ca7872fc7a4627ac7ef86bdeb44ac49fc70ff1f7f5d62f",
+  "sdkTreeSha256": "ffadf4d4949ab490ca4f7c9c62a1896a245fe3e4c02fc5c9cf5ee919a1877929",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "63a6b2dfe174f0274b9b53d7c42417af524d4f343ae419092b5d453555e3f495"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "b926ea1b0b2e21c5aa76aad160589f682788b48274d54ed98f20d94319250287"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "d7ba73a34d63290fbad616e15e66d59d7dfe0d3367bf635f9ae13b8dce8a773f"
+    },
+    {
+      "path": "sdk/ontology/actions/collectGlobalTopology.ts",
+      "sha256": "e2ca433bb351cf954276f0be313f2d7dfb2adc555f4119fc5a5f9d4811142e66"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluateSlaCompliance.ts",
+      "sha256": "765a202bbd4afbbb8f973a91be940606bf3cbaaac2d9ab5533faf66744c5ce83"
+    },
+    {
+      "path": "sdk/ontology/actions/generateCoverageReport.ts",
+      "sha256": "b488b07fd13a04a6795c9a8033fd8eb5c1192ba6e16b5325e9a847f2dd08c270"
+    },
+    {
+      "path": "sdk/ontology/actions/seedBaselineDependency.ts",
+      "sha256": "9711cb08c7aeed85d1d79d999070d4c633c4a879b20391e8a594bd825ffea1e9"
+    },
+    {
+      "path": "sdk/ontology/actions/updateFacilityStatus.ts",
+      "sha256": "5665075f80fd10df1bda6887517a62a75807fac1687c86537e551c339b951fb9"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "a968b3c2d653f3107e98703a1d37ddbc9cb305180adbf62de23aac737a4bba72"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "9096d4442531293ab8e075ba7adbd60851a063a273de956b218f55ef4b876c4b"
+    },
+    {
+      "path": "sdk/ontology/objects/CoverageReport.ts",
+      "sha256": "9cf257703bc4356038a83e4664fbb61c0c5f6a4eb97dc3e1e10daa1625e39d30"
+    },
+    {
+      "path": "sdk/ontology/objects/DependencyNode.ts",
+      "sha256": "0a7b201c77050cdbd2a06011270b02754d5e03416b68fd31f8f07659d26a4576"
+    },
+    {
+      "path": "sdk/ontology/objects/Facility.ts",
+      "sha256": "a9c2dc5961a99f731ddcd4616c751467c7d90c91d5be525077665e85668df8a9"
+    },
+    {
+      "path": "sdk/ontology/objects/PowerZone.ts",
+      "sha256": "dab83e2a07ef43becf44f3c52d3e8cffbae6e90577013fd09ddb95fb6c9d45be"
+    },
+    {
+      "path": "sdk/ontology/objects/Rack.ts",
+      "sha256": "dde1bba85c22de12a38d6e7bb831d09a035b86907dbdca9abb9f1d6e4ad99b25"
+    },
+    {
+      "path": "sdk/ontology/objects/SlaAgreement.ts",
+      "sha256": "be29d09ab0eed4f6316e0331a54aef5d3034a4f1dc417e251ee29890ecc805d3"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
