@@ -2,7 +2,7 @@
   "actionTypes": {
     "collect-global-topology": {
       "apiName": "collect-global-topology",
-      "description": "Aggregates dependency edges and nodes across all facilities using the collectGlobal lexicon to build a unified reverse topology view.",
+      "description": "Traverses the dependency graph to refresh topology data and update lastTopologyUpdate timestamps.",
       "displayName": "Collect Global Topology",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,12 +29,12 @@
           "required": true,
           "typeClasses": []
         },
-        "criticality": {
+        "criticalityLevel": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "Criticality",
+          "displayName": "CriticalityLevel",
           "required": true,
           "typeClasses": []
         },
@@ -109,22 +118,31 @@
             }
           }
         },
-        "isHealthy": {
+        "isBaseline": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsHealthy",
+          "displayName": "IsBaseline",
           "required": false,
           "typeClasses": []
         },
-        "lastHealthCheck": {
+        "lastTopologyUpdate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastHealthCheck",
+          "displayName": "LastTopologyUpdate",
           "required": false,
+          "typeClasses": []
+        },
+        "nodeName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "NodeName",
+          "required": true,
           "typeClasses": []
         },
         "nodeType": {
@@ -136,13 +154,31 @@
           "required": true,
           "typeClasses": []
         },
-        "serviceName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ServiceName",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reverseTopoDepth": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ReverseTopoDepth",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +205,7 @@
     },
     "evaluate-sla-compliance": {
       "apiName": "evaluate-sla-compliance",
-      "description": "Recalculates current uptime and breach counts against SLA targets using the getSlaSummary lexicon, flagging any threshold violations.",
+      "description": "Runs a compliance evaluation against the current availability metrics and updates the compliance status.",
       "displayName": "Evaluate SLA Compliance",
       "operations": [
         {
@@ -178,12 +214,30 @@
         }
       ],
       "parameters": {
-        "breachCount": {
+        "availabilityTargetPct": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "BreachCount",
+          "displayName": "AvailabilityTargetPct",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "complianceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ComplianceStatus",
           "required": false,
           "typeClasses": []
         },
@@ -196,12 +250,12 @@
           "required": true,
           "typeClasses": []
         },
-        "currentUptimePct": {
+        "currentAvailabilityPct": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "CurrentUptimePct",
+          "displayName": "CurrentAvailabilityPct",
           "required": false,
           "typeClasses": []
         },
@@ -221,6 +275,15 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
+          "typeClasses": []
+        },
+        "evaluationWindowDays": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "EvaluationWindowDays",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -285,21 +348,39 @@
             }
           }
         },
-        "latencyTargetMs": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "LatencyTargetMs",
-          "required": true,
-          "typeClasses": []
-        },
-        "slaTier": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SlaTier",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "slaCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SlaCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "slaName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SlaName",
           "required": true,
           "typeClasses": []
         },
@@ -310,15 +391,6 @@
           "description": "",
           "displayName": "UpdatedAt",
           "required": false,
-          "typeClasses": []
-        },
-        "uptimeTargetPct": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "UptimeTargetPct",
-          "required": true,
           "typeClasses": []
         },
         "validationDigest": {
@@ -336,7 +408,7 @@
     },
     "generate-coverage-report": {
       "apiName": "generate-coverage-report",
-      "description": "Produces a new coverage report by scanning all facilities and dependency nodes, computing instrumentation gaps via the coverage.get lexicon.",
+      "description": "Aggregates facility coverage, SLA compliance, and dependency completeness into a new coverage report.",
       "displayName": "Generate Coverage Report",
       "operations": [
         {
@@ -345,13 +417,13 @@
         }
       ],
       "parameters": {
-        "coveragePct": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CoveragePct",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -361,6 +433,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "dependencyCompletenessPct": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DependencyCompletenessPct",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -408,22 +489,22 @@
             }
           }
         },
-        "gapCount": {
+        "facilityCoveragePct": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "GapCount",
+          "displayName": "FacilityCoveragePct",
           "required": true,
           "typeClasses": []
         },
-        "generatedBy": {
+        "generatedAt": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "GeneratedBy",
-          "required": false,
+          "displayName": "GeneratedAt",
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -461,13 +542,40 @@
             }
           }
         },
-        "reportDate": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ReportDate",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "reportCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReportCode",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "slaCompliancePct": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SlaCompliancePct",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -494,7 +602,7 @@
     },
     "seed-baseline-dependency": {
       "apiName": "seed-baseline-dependency",
-      "description": "Initializes the dependency graph baseline by creating or updating dependency nodes from the seedBaseline lexicon, establishing the canonical service topology.",
+      "description": "Creates or updates a baseline dependency node marking it as part of the foundational dependency set.",
       "displayName": "Seed Baseline Dependency",
       "operations": [
         {
@@ -503,6 +611,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -512,12 +629,12 @@
           "required": true,
           "typeClasses": []
         },
-        "criticality": {
+        "criticalityLevel": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "Criticality",
+          "displayName": "CriticalityLevel",
           "required": true,
           "typeClasses": []
         },
@@ -601,22 +718,31 @@
             }
           }
         },
-        "isHealthy": {
+        "isBaseline": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsHealthy",
+          "displayName": "IsBaseline",
           "required": false,
           "typeClasses": []
         },
-        "lastHealthCheck": {
+        "lastTopologyUpdate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastHealthCheck",
+          "displayName": "LastTopologyUpdate",
           "required": false,
+          "typeClasses": []
+        },
+        "nodeName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "NodeName",
+          "required": true,
           "typeClasses": []
         },
         "nodeType": {
@@ -628,13 +754,31 @@
           "required": true,
           "typeClasses": []
         },
-        "serviceName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ServiceName",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reverseTopoDepth": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ReverseTopoDepth",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -661,7 +805,7 @@
     },
     "update-facility-status": {
       "apiName": "update-facility-status",
-      "description": "Transitions a facility's operational status and records the audit timestamp, triggered by infrastructure monitoring events.",
+      "description": "Updates the operational status of a data center facility and records the transition timestamp.",
       "displayName": "Update Facility Status",
       "operations": [
         {
@@ -670,13 +814,13 @@
         }
       ],
       "parameters": {
-        "capacityKw": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CapacityKw",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -686,6 +830,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "currentUtilizationPct": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CurrentUtilizationPct",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -742,6 +895,15 @@
           "required": true,
           "typeClasses": []
         },
+        "facilityName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FacilityName",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -777,12 +939,12 @@
             }
           }
         },
-        "lastAuditTimestamp": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastAuditTimestamp",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -802,6 +964,24 @@
           "description": "",
           "displayName": "Region",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalCapacityKw": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TotalCapacityKw",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -829,117 +1009,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-data-center-ops under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CoverageReport": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -960,7 +1132,7 @@
         "aliases": [],
         "apiName": "CoverageReport",
         "datasources": [],
-        "description": "A generated report summarizing monitoring and observability coverage across facilities, racks, and dependency nodes.",
+        "description": "A generated report summarizing infrastructure coverage, dependency completeness, and SLA compliance status.",
         "displayName": "Coverage Report",
         "icon": {
           "color": "#2D72D2",
@@ -970,12 +1142,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "coveragePct": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CoveragePct",
-            "rid": "ri.CoverageReport.coveragePct",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoverageReport.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -988,6 +1160,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.CoverageReport.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dependencyCompletenessPct": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DependencyCompletenessPct",
+            "rid": "ri.CoverageReport.dependencyCompletenessPct",
             "status": {
               "type": "active"
             },
@@ -1030,24 +1214,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gapCount": {
+          "facilityCoveragePct": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "GapCount",
-            "rid": "ri.CoverageReport.gapCount",
+            "displayName": "FacilityCoveragePct",
+            "rid": "ri.CoverageReport.facilityCoveragePct",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "generatedBy": {
+          "generatedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "GeneratedBy",
-            "rid": "ri.CoverageReport.generatedBy",
+            "displayName": "GeneratedAt",
+            "rid": "ri.CoverageReport.generatedAt",
             "status": {
               "type": "active"
             },
@@ -1066,12 +1250,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reportDate": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ReportDate",
-            "rid": "ri.CoverageReport.reportDate",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoverageReport.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reportCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReportCode",
+            "rid": "ri.CoverageReport.reportCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoverageReport.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "slaCompliancePct": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SlaCompliancePct",
+            "rid": "ri.CoverageReport.slaCompliancePct",
             "status": {
               "type": "active"
             },
@@ -1112,7 +1332,7 @@
     "DependencyNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1124,7 +1344,7 @@
         "aliases": [],
         "apiName": "DependencyNode",
         "datasources": [],
-        "description": "A node in the service dependency graph representing a software service, database, or infrastructure component tracked by the dependency lexicons.",
+        "description": "A node in the global infrastructure dependency graph representing a service, component, or resource.",
         "displayName": "Dependency Node",
         "icon": {
           "color": "#2D72D2",
@@ -1134,6 +1354,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DependencyNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1146,12 +1378,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "criticality": {
+          "criticalityLevel": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "Criticality",
-            "rid": "ri.DependencyNode.criticality",
+            "displayName": "CriticalityLevel",
+            "rid": "ri.DependencyNode.criticalityLevel",
             "status": {
               "type": "active"
             },
@@ -1206,24 +1438,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isHealthy": {
+          "isBaseline": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsHealthy",
-            "rid": "ri.DependencyNode.isHealthy",
+            "displayName": "IsBaseline",
+            "rid": "ri.DependencyNode.isBaseline",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastHealthCheck": {
+          "lastTopologyUpdate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastHealthCheck",
-            "rid": "ri.DependencyNode.lastHealthCheck",
+            "displayName": "LastTopologyUpdate",
+            "rid": "ri.DependencyNode.lastTopologyUpdate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "nodeName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "NodeName",
+            "rid": "ri.DependencyNode.nodeName",
             "status": {
               "type": "active"
             },
@@ -1242,12 +1486,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "serviceName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ServiceName",
-            "rid": "ri.DependencyNode.serviceName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DependencyNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DependencyNode.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reverseTopoDepth": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ReverseTopoDepth",
+            "rid": "ri.DependencyNode.reverseTopoDepth",
             "status": {
               "type": "active"
             },
@@ -1288,7 +1556,7 @@
     "Facility": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1297,28 +1565,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "racks",
+          "apiName": "powerZones",
           "cardinality": "MANY",
-          "displayName": "racks",
-          "linkTypeRid": "ri.Facility.facility-contains-rack.Rack",
-          "objectTypeApiName": "Rack",
+          "displayName": "powerZones",
+          "linkTypeRid": "ri.Facility.facility-contains-power-zone.PowerZone",
+          "objectTypeApiName": "PowerZone",
           "status": "ACTIVE"
         },
         {
           "apiName": "slaAgreements",
           "cardinality": "MANY",
           "displayName": "slaAgreements",
-          "linkTypeRid": "ri.Facility.facility-covered-by-sla.SlaAgreement",
+          "linkTypeRid": "ri.Facility.facility-governs-sla.SlaAgreement",
           "objectTypeApiName": "SlaAgreement",
           "status": "ACTIVE"
         },
         {
-          "apiName": "reports",
+          "apiName": "sourceReport",
           "cardinality": "ONE",
-          "displayName": "reports",
+          "displayName": "sourceReport",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.CoverageReport.coverage-report-covers-facility.Facility",
           "objectTypeApiName": "CoverageReport",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.data-center-ops-to-repository-anchor.Facility",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.data-center-ops-to-canonical-parent.Facility",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1326,8 +1612,8 @@
         "aliases": [],
         "apiName": "Facility",
         "datasources": [],
-        "description": "A physical data center facility managed by the data-center-ops actor, representing a geographic site with racks, power zones, and network connectivity.",
-        "displayName": "Facility",
+        "description": "A physical data center facility containing racks, power zones, and network infrastructure.",
+        "displayName": "Data Center Facility",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1336,12 +1622,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "capacityKw": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CapacityKw",
-            "rid": "ri.Facility.capacityKw",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Facility.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1354,6 +1640,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.Facility.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currentUtilizationPct": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CurrentUtilizationPct",
+            "rid": "ri.Facility.currentUtilizationPct",
             "status": {
               "type": "active"
             },
@@ -1408,6 +1706,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "facilityName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FacilityName",
+            "rid": "ri.Facility.facilityName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1420,12 +1730,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastAuditTimestamp": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastAuditTimestamp",
-            "rid": "ri.Facility.lastAuditTimestamp",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Facility.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1450,6 +1760,30 @@
             },
             "displayName": "Region",
             "rid": "ri.Facility.region",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Facility.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalCapacityKw": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalCapacityKw",
+            "rid": "ri.Facility.totalCapacityKw",
             "status": {
               "type": "active"
             },
@@ -1490,7 +1824,7 @@
     "PowerZone": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1499,11 +1833,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "racks",
+          "apiName": "parentFacility",
           "cardinality": "ONE",
-          "displayName": "racks",
+          "displayName": "parentFacility",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Rack.rack-assigned-to-power-zone.PowerZone",
+          "linkTypeRid": "ri.Facility.facility-contains-power-zone.PowerZone",
+          "objectTypeApiName": "Facility",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "racks",
+          "cardinality": "MANY",
+          "displayName": "racks",
+          "linkTypeRid": "ri.PowerZone.power-zone-houses-rack.Rack",
           "objectTypeApiName": "Rack",
           "status": "ACTIVE"
         }
@@ -1512,7 +1854,7 @@
         "aliases": [],
         "apiName": "PowerZone",
         "datasources": [],
-        "description": "An electrical distribution zone within a facility that supplies power to a group of racks, with redundancy and load-balancing characteristics.",
+        "description": "A logical power distribution zone within a facility that groups racks by electrical supply path.",
         "displayName": "Power Zone",
         "icon": {
           "color": "#2D72D2",
@@ -1522,6 +1864,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PowerZone.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capacityKw": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CapacityKw",
+            "rid": "ri.PowerZone.capacityKw",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1582,18 +1948,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "feedSource": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FeedSource",
-            "rid": "ri.PowerZone.feedSource",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1606,12 +1960,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "maxLoadKw": {
+          "isCritical": {
             "dataType": {
-              "type": "double"
+              "type": "boolean"
             },
-            "displayName": "MaxLoadKw",
-            "rid": "ri.PowerZone.maxLoadKw",
+            "displayName": "IsCritical",
+            "rid": "ri.PowerZone.isCritical",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PowerZone.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1624,6 +1990,18 @@
             },
             "displayName": "RedundancyTier",
             "rid": "ri.PowerZone.redundancyTier",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PowerZone.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1665,6 +2043,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "zoneName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ZoneName",
+            "rid": "ri.PowerZone.zoneName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.PowerZone",
@@ -1676,7 +2066,7 @@
     "Rack": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1685,19 +2075,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "facility",
+          "apiName": "parentPowerZone",
           "cardinality": "ONE",
-          "displayName": "facility",
+          "displayName": "parentPowerZone",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Facility.facility-contains-rack.Rack",
-          "objectTypeApiName": "Facility",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "powerZones",
-          "cardinality": "MANY",
-          "displayName": "powerZones",
-          "linkTypeRid": "ri.Rack.rack-assigned-to-power-zone.PowerZone",
+          "linkTypeRid": "ri.PowerZone.power-zone-houses-rack.Rack",
           "objectTypeApiName": "PowerZone",
           "status": "ACTIVE"
         }
@@ -1706,8 +2088,8 @@
         "aliases": [],
         "apiName": "Rack",
         "datasources": [],
-        "description": "A physical rack unit within a facility housing compute nodes, network switches, and storage devices.",
-        "displayName": "Rack",
+        "description": "A physical rack unit within a facility power zone housing compute, storage, or network equipment.",
+        "displayName": "Server Rack",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1716,12 +2098,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "coolingClass": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CoolingClass",
-            "rid": "ri.Rack.coolingClass",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Rack.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1734,6 +2116,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.Rack.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currentPowerKw": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CurrentPowerKw",
+            "rid": "ri.Rack.currentPowerKw",
             "status": {
               "type": "active"
             },
@@ -1788,24 +2182,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "occupiedSlots": {
+          "maxPowerKw": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "OccupiedSlots",
-            "rid": "ri.Rack.occupiedSlots",
+            "displayName": "MaxPowerKw",
+            "rid": "ri.Rack.maxPowerKw",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "powerZoneId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PowerZoneId",
-            "rid": "ri.Rack.powerZoneId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Rack.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rackCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RackCode",
+            "rid": "ri.Rack.rackCode",
             "status": {
               "type": "active"
             },
@@ -1824,12 +2230,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "slotCount": {
+          "rackUnitCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "SlotCount",
-            "rid": "ri.Rack.slotCount",
+            "displayName": "RackUnitCount",
+            "rid": "ri.Rack.rackUnitCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Rack.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "temperatureCelsius": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TemperatureCelsius",
+            "rid": "ri.Rack.temperatureCelsius",
             "status": {
               "type": "active"
             },
@@ -1870,7 +2300,7 @@
     "SlaAgreement": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1879,11 +2309,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "facilities",
+          "apiName": "governingFacility",
           "cardinality": "ONE",
-          "displayName": "facilities",
+          "displayName": "governingFacility",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Facility.facility-covered-by-sla.SlaAgreement",
+          "linkTypeRid": "ri.Facility.facility-governs-sla.SlaAgreement",
           "objectTypeApiName": "Facility",
           "status": "ACTIVE"
         }
@@ -1892,7 +2322,7 @@
         "aliases": [],
         "apiName": "SlaAgreement",
         "datasources": [],
-        "description": "A service level agreement record tracking uptime, latency, and throughput commitments for a facility or service.",
+        "description": "A service level agreement governing availability, performance, and compliance targets for infrastructure services.",
         "displayName": "SLA Agreement",
         "icon": {
           "color": "#2D72D2",
@@ -1902,12 +2332,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "breachCount": {
+          "availabilityTargetPct": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "BreachCount",
-            "rid": "ri.SlaAgreement.breachCount",
+            "displayName": "AvailabilityTargetPct",
+            "rid": "ri.SlaAgreement.availabilityTargetPct",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SlaAgreement.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "complianceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ComplianceStatus",
+            "rid": "ri.SlaAgreement.complianceStatus",
             "status": {
               "type": "active"
             },
@@ -1926,12 +2380,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "currentUptimePct": {
+          "currentAvailabilityPct": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "CurrentUptimePct",
-            "rid": "ri.SlaAgreement.currentUptimePct",
+            "displayName": "CurrentAvailabilityPct",
+            "rid": "ri.SlaAgreement.currentAvailabilityPct",
             "status": {
               "type": "active"
             },
@@ -1962,6 +2416,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "evaluationWindowDays": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EvaluationWindowDays",
+            "rid": "ri.SlaAgreement.evaluationWindowDays",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1986,24 +2452,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "latencyTargetMs": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "LatencyTargetMs",
-            "rid": "ri.SlaAgreement.latencyTargetMs",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SlaAgreement.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "slaTier": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SlaTier",
-            "rid": "ri.SlaAgreement.slaTier",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SlaAgreement.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "slaCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SlaCode",
+            "rid": "ri.SlaAgreement.slaCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "slaName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SlaName",
+            "rid": "ri.SlaAgreement.slaName",
             "status": {
               "type": "active"
             },
@@ -2016,18 +2506,6 @@
             },
             "displayName": "UpdatedAt",
             "rid": "ri.SlaAgreement.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "uptimeTargetPct": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "UptimeTargetPct",
-            "rid": "ri.SlaAgreement.uptimeTargetPct",
             "status": {
               "type": "active"
             },
@@ -2052,54 +2530,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "dataCenterOpsGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "dataCenterOpsGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.data-center-ops-to-repository-anchor.Facility",
+          "objectTypeApiName": "Facility",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "dataCenterOpsDomainItems",
+          "cardinality": "MANY",
+          "displayName": "dataCenterOpsDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.data-center-ops-to-canonical-parent.Facility",
+          "objectTypeApiName": "Facility",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiDataCenterOps",
-    "description": "Ontology for managing data center infrastructure, rack topology, power zones, SLA compliance, and dependency graph operations across the Itonami platform.",
+    "description": "Ontology for data center facility management, power zone allocation, rack inventory, SLA compliance tracking, and infrastructure dependency mapping.",
     "displayName": "Data Center Operations Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-data-center-ops-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

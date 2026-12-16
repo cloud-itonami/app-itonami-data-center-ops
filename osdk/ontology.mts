@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,98 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-data-center-ops under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objFacility = defineObject({
   apiName: "Facility",
-  displayName: "Facility",
-  pluralDisplayName: "Facilitys",
-  description: "A physical data center facility managed by the data-center-ops actor, representing a geographic site with racks, power zones, and network connectivity.",
+  displayName: "Data Center Facility",
+  pluralDisplayName: "Data Center Facilitys",
+  description: "A physical data center facility containing racks, power zones, and network infrastructure.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     facilityCode: str(),
+    facilityName: str(),
     region: str(),
-    capacityKw: dbl(),
     operationalStatus: str(),
-    lastAuditTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRack = defineObject({
-  apiName: "Rack",
-  displayName: "Rack",
-  pluralDisplayName: "Racks",
-  description: "A physical rack unit within a facility housing compute nodes, network switches, and storage devices.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    rackLabel: str(),
-    slotCount: int(),
-    occupiedSlots: int(),
-    coolingClass: str(),
-    powerZoneId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    totalCapacityKw: dbl(),
+    currentUtilizationPct: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,45 +156,53 @@ export const objPowerZone = defineObject({
   apiName: "PowerZone",
   displayName: "Power Zone",
   pluralDisplayName: "Power Zones",
-  description: "An electrical distribution zone within a facility that supplies power to a group of racks, with redundancy and load-balancing characteristics.",
+  description: "A logical power distribution zone within a facility that groups racks by electrical supply path.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     zoneCode: str(),
-    redundancyTier: int(),
+    zoneName: str(),
+    capacityKw: dbl(),
     currentLoadKw: dbl(),
-    maxLoadKw: dbl(),
-    feedSource: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    redundancyTier: int(),
+    isCritical: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDependencyNode = defineObject({
-  apiName: "DependencyNode",
-  displayName: "Dependency Node",
-  pluralDisplayName: "Dependency Nodes",
-  description: "A node in the service dependency graph representing a software service, database, or infrastructure component tracked by the dependency lexicons.",
+export const objRack = defineObject({
+  apiName: "Rack",
+  displayName: "Server Rack",
+  pluralDisplayName: "Server Racks",
+  description: "A physical rack unit within a facility power zone housing compute, storage, or network equipment.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    serviceName: str(),
-    nodeType: str(),
-    criticality: str(),
-    lastHealthCheck: ts(),
-    isHealthy: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    rackCode: str(),
+    rackLabel: str(),
+    rackUnitCount: int(),
+    maxPowerKw: dbl(),
+    currentPowerKw: dbl(),
+    temperatureCelsius: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +212,53 @@ export const objSlaAgreement = defineObject({
   apiName: "SlaAgreement",
   displayName: "SLA Agreement",
   pluralDisplayName: "SLA Agreements",
-  description: "A service level agreement record tracking uptime, latency, and throughput commitments for a facility or service.",
+  description: "A service level agreement governing availability, performance, and compliance targets for infrastructure services.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    slaTier: str(),
-    uptimeTargetPct: dbl(),
-    latencyTargetMs: int(),
-    currentUptimePct: dbl(),
-    breachCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    slaCode: str(),
+    slaName: str(),
+    availabilityTargetPct: dbl(),
+    currentAvailabilityPct: dbl(),
+    complianceStatus: str(),
+    evaluationWindowDays: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDependencyNode = defineObject({
+  apiName: "DependencyNode",
+  displayName: "Dependency Node",
+  pluralDisplayName: "Dependency Nodes",
+  description: "A node in the global infrastructure dependency graph representing a service, component, or resource.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    nodeType: str(),
+    nodeName: str(),
+    criticalityLevel: int(),
+    isBaseline: bool(),
+    lastTopologyUpdate: ts(),
+    reverseTopoDepth: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,52 +268,33 @@ export const objCoverageReport = defineObject({
   apiName: "CoverageReport",
   displayName: "Coverage Report",
   pluralDisplayName: "Coverage Reports",
-  description: "A generated report summarizing monitoring and observability coverage across facilities, racks, and dependency nodes.",
+  description: "A generated report summarizing infrastructure coverage, dependency completeness, and SLA compliance status.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    reportDate: ts(),
-    coveragePct: dbl(),
-    gapCount: int(),
-    generatedBy: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    reportCode: str(),
+    generatedAt: ts(),
+    facilityCoveragePct: dbl(),
+    slaCompliancePct: dbl(),
+    dependencyCompletenessPct: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkFacilityContainsRack = defineLink({
-  apiName: "facilityContainsRack",
+export const linkFacilityContainsPowerZone = defineLink({
+  apiName: "facilityContainsPowerZone",
   one: {
     object: objFacility,
-    metadata: {
-      apiName: "racks",
-      displayName: "racks",
-      pluralDisplayName: "racks",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objRack,
-    metadata: {
-      apiName: "facility",
-      displayName: "facility",
-      pluralDisplayName: "facility",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRackAssignedToPowerZone = defineLink({
-  apiName: "rackAssignedToPowerZone",
-  one: {
-    object: objRack,
     metadata: {
       apiName: "powerZones",
       displayName: "powerZones",
@@ -260,17 +305,40 @@ export const linkRackAssignedToPowerZone = defineLink({
   toMany: {
     object: objPowerZone,
     metadata: {
-      apiName: "racks",
-      displayName: "racks",
-      pluralDisplayName: "racks",
+      apiName: "parentFacility",
+      displayName: "parentFacility",
+      pluralDisplayName: "parentFacility",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFacilityCoveredBySla = defineLink({
-  apiName: "facilityCoveredBySla",
+export const linkPowerZoneHousesRack = defineLink({
+  apiName: "powerZoneHousesRack",
+  one: {
+    object: objPowerZone,
+    metadata: {
+      apiName: "racks",
+      displayName: "racks",
+      pluralDisplayName: "racks",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRack,
+    metadata: {
+      apiName: "parentPowerZone",
+      displayName: "parentPowerZone",
+      pluralDisplayName: "parentPowerZone",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkFacilityGovernsSla = defineLink({
+  apiName: "facilityGovernsSla",
   one: {
     object: objFacility,
     metadata: {
@@ -283,9 +351,9 @@ export const linkFacilityCoveredBySla = defineLink({
   toMany: {
     object: objSlaAgreement,
     metadata: {
-      apiName: "facilities",
-      displayName: "facilities",
-      pluralDisplayName: "facilities",
+      apiName: "governingFacility",
+      displayName: "governingFacility",
+      pluralDisplayName: "governingFacility",
       visibility: "NORMAL",
     },
   },
@@ -306,64 +374,72 @@ export const linkCoverageReportCoversFacility = defineLink({
   toMany: {
     object: objFacility,
     metadata: {
-      apiName: "reports",
-      displayName: "reports",
-      pluralDisplayName: "reports",
+      apiName: "sourceReport",
+      displayName: "sourceReport",
+      pluralDisplayName: "sourceReport",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionSeedBaselineDependency = defineCreateObjectAction({
-  objectType: objDependencyNode,
-  apiName: "seed-baseline-dependency",
-  displayName: "Seed Baseline Dependency",
-  description: "Initializes the dependency graph baseline by creating or updating dependency nodes from the seedBaseline lexicon, establishing the canonical service topology.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    serviceName: reqStr(),
-    nodeType: reqStr(),
-    criticality: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "dataCenterOpsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "dataCenterOpsGovernedRecords",
+      displayName: "dataCenterOpsGovernedRecords",
+      pluralDisplayName: "dataCenterOpsGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objFacility,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionCollectGlobalTopology = defineCreateObjectAction({
-  objectType: objDependencyNode,
-  apiName: "collect-global-topology",
-  displayName: "Collect Global Topology",
-  description: "Aggregates dependency edges and nodes across all facilities using the collectGlobal lexicon to build a unified reverse topology view.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    serviceName: reqStr(),
-    nodeType: reqStr(),
-    criticality: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToCanonicalParent = defineLink({
+  apiName: "dataCenterOpsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "dataCenterOpsDomainItems",
+      displayName: "dataCenterOpsDomainItems",
+      pluralDisplayName: "dataCenterOpsDomainItems",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objFacility,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionUpdateFacilityStatus = defineCreateObjectAction({
   objectType: objFacility,
   apiName: "update-facility-status",
   displayName: "Update Facility Status",
-  description: "Transitions a facility's operational status and records the audit timestamp, triggered by infrastructure monitoring events.",
+  description: "Updates the operational status of a data center facility and records the transition timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     facilityCode: reqStr(),
+    facilityName: reqStr(),
     region: reqStr(),
-    capacityKw: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -376,13 +452,51 @@ export const actionEvaluateSlaCompliance = defineCreateObjectAction({
   objectType: objSlaAgreement,
   apiName: "evaluate-sla-compliance",
   displayName: "Evaluate SLA Compliance",
-  description: "Recalculates current uptime and breach counts against SLA targets using the getSlaSummary lexicon, flagging any threshold violations.",
+  description: "Runs a compliance evaluation against the current availability metrics and updates the compliance status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    slaTier: reqStr(),
-    uptimeTargetPct: reqDbl(),
-    latencyTargetMs: reqInt(),
+    slaCode: reqStr(),
+    slaName: reqStr(),
+    availabilityTargetPct: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCollectGlobalTopology = defineCreateObjectAction({
+  objectType: objDependencyNode,
+  apiName: "collect-global-topology",
+  displayName: "Collect Global Topology",
+  description: "Traverses the dependency graph to refresh topology data and update lastTopologyUpdate timestamps.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    nodeType: reqStr(),
+    nodeName: reqStr(),
+    criticalityLevel: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSeedBaselineDependency = defineCreateObjectAction({
+  objectType: objDependencyNode,
+  apiName: "seed-baseline-dependency",
+  displayName: "Seed Baseline Dependency",
+  description: "Creates or updates a baseline dependency node marking it as part of the foundational dependency set.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    nodeType: reqStr(),
+    nodeName: reqStr(),
+    criticalityLevel: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -395,13 +509,13 @@ export const actionGenerateCoverageReport = defineCreateObjectAction({
   objectType: objCoverageReport,
   apiName: "generate-coverage-report",
   displayName: "Generate Coverage Report",
-  description: "Produces a new coverage report by scanning all facilities and dependency nodes, computing instrumentation gaps via the coverage.get lexicon.",
+  description: "Aggregates facility coverage, SLA compliance, and dependency completeness into a new coverage report.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    reportDate: reqTs(),
-    coveragePct: reqDbl(),
-    gapCount: reqInt(),
+    reportCode: reqStr(),
+    generatedAt: reqTs(),
+    facilityCoveragePct: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

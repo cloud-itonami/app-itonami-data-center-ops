@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateCoverageReport {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    coveragePct: {
-      displayName: 'CoveragePct';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    dependencyCompletenessPct: {
+      displayName: 'DependencyCompletenessPct';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,17 +47,17 @@ export namespace generateCoverageReport {
       nullable: false;
       type: 'string';
     };
-    gapCount: {
-      displayName: 'GapCount';
+    facilityCoveragePct: {
+      displayName: 'FacilityCoveragePct';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
-    generatedBy: {
-      displayName: 'GeneratedBy';
+    generatedAt: {
+      displayName: 'GeneratedAt';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
+      nullable: false;
+      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -59,11 +65,29 @@ export namespace generateCoverageReport {
       nullable: false;
       type: 'string';
     };
-    reportDate: {
-      displayName: 'ReportDate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reportCode: {
+      displayName: 'ReportCode';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    slaCompliancePct: {
+      displayName: 'SlaCompliancePct';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +104,14 @@ export namespace generateCoverageReport {
   };
 
   /**
-   * Produces a new coverage report by scanning all facilities and dependency nodes, computing instrumentation gaps via the coverage.get lexicon.
+   * Aggregates facility coverage, SLA compliance, and dependency completeness into a new coverage report.
    */
   export interface Params {
-    readonly coveragePct: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly dependencyCompletenessPct?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -93,13 +119,19 @@ export namespace generateCoverageReport {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gapCount: ActionParam.PrimitiveType<'integer'>;
+    readonly facilityCoveragePct: ActionParam.PrimitiveType<'double'>;
 
-    readonly generatedBy?: ActionParam.PrimitiveType<'string'> | null;
+    readonly generatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly reportDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly reportCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly slaCompliancePct?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace generateCoverageReport {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produces a new coverage report by scanning all facilities and dependency nodes, computing instrumentation gaps via the coverage.get lexicon.
+     * Aggregates facility coverage, SLA compliance, and dependency completeness into a new coverage report.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateCoverageReport.Params,
@@ -124,28 +156,32 @@ export namespace generateCoverageReport {
 }
 
 /**
- * Produces a new coverage report by scanning all facilities and dependency nodes, computing instrumentation gaps via the coverage.get lexicon.
+ * Aggregates facility coverage, SLA compliance, and dependency completeness into a new coverage report.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} coveragePct
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} [dependencyCompletenessPct]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} gapCount
- * @param {ActionParam.PrimitiveType<"string">} [generatedBy]
+ * @param {ActionParam.PrimitiveType<"double">} facilityCoveragePct
+ * @param {ActionParam.PrimitiveType<"timestamp">} generatedAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} reportDate
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} reportCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [slaCompliancePct]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateCoverageReport extends ActionDefinition<generateCoverageReport.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateCoverageReport';
-    description: 'Produces a new coverage report by scanning all facilities and dependency nodes, computing instrumentation gaps via the coverage.get lexicon.';
+    description: 'Aggregates facility coverage, SLA compliance, and dependency completeness into a new coverage report.';
     displayName: 'Generate Coverage Report';
     modifiedEntities: {
       CoverageReport: {

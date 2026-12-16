@@ -6,69 +6,77 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-data-center-ops")
   (:iri-base "https://itonami.cloud/ns/data-center-ops#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :data-center-ops/Facility
     (:extends [:kotoba/Resource])
-    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :data-center-ops/entityId)
-    (:required [:data-center-ops/entityId :data-center-ops/facilityCode :data-center-ops/region :data-center-ops/capacityKw :data-center-ops/operationalStatus :data-center-ops/lastAuditTimestamp])
-    (:invariant "A Facility in decommissioned state must have zero active Racks and zero associated PowerZones with current load.")
-    (:meaning "Governs the state transitions of a Facility through its operational lifecycle."))
-
-  (class :data-center-ops/Rack
-    (:extends [:kotoba/Resource])
-    (:implements [:data-center-ops/DomainGovernedArtifact])
-    (:primary-key :data-center-ops/entityId)
-    (:required [:data-center-ops/entityId :data-center-ops/rackLabel :data-center-ops/slotCount :data-center-ops/occupiedSlots :data-center-ops/coolingClass :data-center-ops/powerZoneId])
-    (:invariant "currentLoadKw must never exceed maxLoadKw; if it does, an alert is raised and the zone is flagged as overloaded.")
-    (:meaning "Enforces load-balancing constraints within a PowerZone."))
+    (:required [:data-center-ops/entityId :data-center-ops/facilityCode :data-center-ops/facilityName :data-center-ops/region :data-center-ops/operationalStatus :data-center-ops/totalCapacityKw :data-center-ops/currentUtilizationPct])
+    (:invariant "A Facility must have at least one PowerZone and its operationalStatus must be a valid enum value.")
+    (:meaning "governor"))
 
   (class :data-center-ops/PowerZone
     (:extends [:kotoba/Resource])
-    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :data-center-ops/entityId)
-    (:required [:data-center-ops/entityId :data-center-ops/zoneCode :data-center-ops/redundancyTier :data-center-ops/currentLoadKw :data-center-ops/maxLoadKw :data-center-ops/feedSource])
-    (:invariant "Every DependencyNode edge must reference existing nodes; orphaned edges are pruned during collectGlobal.")
-    (:meaning "Maintains referential integrity of the service dependency graph."))
+    (:required [:data-center-ops/entityId :data-center-ops/zoneCode :data-center-ops/zoneName :data-center-ops/capacityKw :data-center-ops/currentLoadKw :data-center-ops/redundancyTier :data-center-ops/isCritical])
+    (:invariant "A PowerZone's currentLoadKw must not exceed its capacityKw, and redundancyTier must be between 1 and 4.")
+    (:meaning "allocator"))
 
-  (class :data-center-ops/DependencyNode
+  (class :data-center-ops/Rack
     (:extends [:kotoba/Resource])
-    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :data-center-ops/entityId)
-    (:required [:data-center-ops/entityId :data-center-ops/serviceName :data-center-ops/nodeType :data-center-ops/criticality :data-center-ops/lastHealthCheck :data-center-ops/isHealthy])
-    (:invariant "When breachCount exceeds zero, the associated SlaAgreement must be linked to at least one CoverageReport for root-cause analysis.")
-    (:meaning "Manages escalation logic when SLA thresholds are violated."))
+    (:required [:data-center-ops/entityId :data-center-ops/rackCode :data-center-ops/rackLabel :data-center-ops/rackUnitCount :data-center-ops/maxPowerKw :data-center-ops/currentPowerKw :data-center-ops/temperatureCelsius])
+    (:invariant "A Rack's temperatureCelsius must remain below the thermal threshold or trigger an alert action.")
+    (:meaning "monitor"))
 
   (class :data-center-ops/SlaAgreement
     (:extends [:kotoba/Resource])
-    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :data-center-ops/entityId)
-    (:required [:data-center-ops/entityId :data-center-ops/slaTier :data-center-ops/uptimeTargetPct :data-center-ops/latencyTargetMs :data-center-ops/currentUptimePct :data-center-ops/breachCount])
-    (:invariant "coveragePct must be at least 95.0 for any CoverageReport; reports below this threshold trigger a remediation action.")
-    (:meaning "Ensures observability coverage meets minimum thresholds."))
+    (:required [:data-center-ops/entityId :data-center-ops/slaCode :data-center-ops/slaName :data-center-ops/availabilityTargetPct :data-center-ops/currentAvailabilityPct :data-center-ops/complianceStatus :data-center-ops/evaluationWindowDays])
+    (:invariant "An SlaAgreement's complianceStatus must be recomputed when currentAvailabilityPct deviates from availabilityTargetPct.")
+    (:meaning "evaluator"))
+
+  (class :data-center-ops/DependencyNode
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :data-center-ops/entityId)
+    (:required [:data-center-ops/entityId :data-center-ops/nodeType :data-center-ops/nodeName :data-center-ops/criticalityLevel :data-center-ops/isBaseline :data-center-ops/lastTopologyUpdate :data-center-ops/reverseTopoDepth])
+    (:invariant "A DependencyNode graph must be acyclic and all baseline nodes must have criticalityLevel >= 3.")
+    (:meaning "validator"))
 
   (class :data-center-ops/CoverageReport
     (:extends [:kotoba/Resource])
-    (:implements [:data-center-ops/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :data-center-ops/entityId)
-    (:required [:data-center-ops/entityId :data-center-ops/reportDate :data-center-ops/coveragePct :data-center-ops/gapCount :data-center-ops/generatedBy])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A generated report summarizing monitoring and observability coverage across facilities, racks, and dependency nodes."))
+    (:required [:data-center-ops/entityId :data-center-ops/reportCode :data-center-ops/generatedAt :data-center-ops/facilityCoveragePct :data-center-ops/slaCompliancePct :data-center-ops/dependencyCompletenessPct])
+    (:invariant "A CoverageReport's validationDigest must match the SHA-256 of its constituent metric values at generation time.")
+    (:meaning "integrity-checker"))
 
-  (relation :data-center-ops/facilityContainsRack
+  (relation :data-center-ops/facilityContainsPowerZone
     (:from :data-center-ops/Facility)
-    (:to :data-center-ops/Rack)
-    (:foreign-key :data-center-ops/entityId))
-
-  (relation :data-center-ops/rackAssignedToPowerZone
-    (:from :data-center-ops/Rack)
     (:to :data-center-ops/PowerZone)
     (:foreign-key :data-center-ops/entityId))
 
-  (relation :data-center-ops/facilityCoveredBySla
+  (relation :data-center-ops/powerZoneHousesRack
+    (:from :data-center-ops/PowerZone)
+    (:to :data-center-ops/Rack)
+    (:foreign-key :data-center-ops/entityId))
+
+  (relation :data-center-ops/facilityGovernsSla
     (:from :data-center-ops/Facility)
     (:to :data-center-ops/SlaAgreement)
     (:foreign-key :data-center-ops/entityId))
@@ -78,34 +86,46 @@
     (:to :data-center-ops/Facility)
     (:foreign-key :data-center-ops/entityId))
 
-  (action :data-center-ops/seed-baseline-dependency
-    (:target :data-center-ops/DependencyNode)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Initializes the dependency graph baseline by creating or updating dependency nodes from the seedBaseline lexicon, establishing the canonical service topology."))
+  (cross-relation :data-center-ops/dataCenterOpsToRepositoryAnchor
+    (:from :data-center-ops/Facility)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :data-center-ops/repositoryAnchorId))
 
-  (action :data-center-ops/collect-global-topology
-    (:target :data-center-ops/DependencyNode)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Aggregates dependency edges and nodes across all facilities using the collectGlobal lexicon to build a unified reverse topology view."))
+  (cross-relation :data-center-ops/dataCenterOpsToCanonicalParent
+    (:from :data-center-ops/Facility)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :data-center-ops/canonicalTargetId))
 
   (action :data-center-ops/update-facility-status
     (:target :data-center-ops/Facility)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a facility's operational status and records the audit timestamp, triggered by infrastructure monitoring events."))
+    (:meaning "Updates the operational status of a data center facility and records the transition timestamp."))
 
   (action :data-center-ops/evaluate-sla-compliance
     (:target :data-center-ops/SlaAgreement)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Recalculates current uptime and breach counts against SLA targets using the getSlaSummary lexicon, flagging any threshold violations."))
+    (:meaning "Runs a compliance evaluation against the current availability metrics and updates the compliance status."))
+
+  (action :data-center-ops/collect-global-topology
+    (:target :data-center-ops/DependencyNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Traverses the dependency graph to refresh topology data and update lastTopologyUpdate timestamps."))
+
+  (action :data-center-ops/seed-baseline-dependency
+    (:target :data-center-ops/DependencyNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a baseline dependency node marking it as part of the foundational dependency set."))
 
   (action :data-center-ops/generate-coverage-report
     (:target :data-center-ops/CoverageReport)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Produces a new coverage report by scanning all facilities and dependency nodes, computing instrumentation gaps via the coverage.get lexicon."))
+    (:meaning "Aggregates facility coverage, SLA compliance, and dependency completeness into a new coverage report."))
 
 )
