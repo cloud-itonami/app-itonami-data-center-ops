@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Rack } from './Rack.js';
+import type { PowerZone } from './PowerZone.js';
 import type { SlaAgreement } from './SlaAgreement.js';
 import type { CoverageReport } from './CoverageReport.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,38 +21,50 @@ import type {
 
 export namespace Facility {
   export type PropertyKeys =
-    | 'capacityKw'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currentUtilizationPct'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'facilityCode'
+    | 'facilityName'
     | 'governanceStatus'
-    | 'lastAuditTimestamp'
+    | 'ontologyVerificationState'
     | 'operationalStatus'
     | 'region'
+    | 'repositoryAnchorId'
+    | 'totalCapacityKw'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly racks: Rack.ObjectSet;
-    readonly reports: $SingleLinkAccessor<CoverageReport>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly powerZones: PowerZone.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly slaAgreements: SlaAgreement.ObjectSet;
+    readonly sourceReport: $SingleLinkAccessor<CoverageReport>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapacityKw'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capacityKw: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentUtilizationPct'
+     */
+    readonly currentUtilizationPct: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -78,15 +92,21 @@ export namespace Facility {
     /**
      *   property status: active
      *
+     *   display name: 'FacilityName'
+     */
+    readonly facilityName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastAuditTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastAuditTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,6 +119,18 @@ export namespace Facility {
      *   display name: 'Region'
      */
     readonly region: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalCapacityKw'
+     */
+    readonly totalCapacityKw: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -141,8 +173,8 @@ export interface Facility extends $ObjectTypeDefinition {
     strictProps: Facility.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Facility';
-    description: 'A physical data center facility managed by the data-center-ops actor, representing a geographic site with racks, power zones, and network connectivity.';
-    displayName: 'Facility';
+    description: 'A physical data center facility containing racks, power zones, and network infrastructure.';
+    displayName: 'Data Center Facility';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -150,15 +182,17 @@ export interface Facility extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      racks: $ObjectMetadata.Link<Rack, true>;
-      reports: $ObjectMetadata.Link<CoverageReport, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      powerZones: $ObjectMetadata.Link<PowerZone, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       slaAgreements: $ObjectMetadata.Link<SlaAgreement, true>;
+      sourceReport: $ObjectMetadata.Link<CoverageReport, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +201,21 @@ export interface Facility extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapacityKw'
+       *   display name: 'CanonicalTargetId'
        */
-      capacityKw: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentUtilizationPct'
+       */
+      currentUtilizationPct: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +243,21 @@ export interface Facility extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FacilityName'
+       */
+      facilityName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastAuditTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      lastAuditTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,6 +270,18 @@ export interface Facility extends $ObjectTypeDefinition {
        *   display name: 'Region'
        */
       region: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalCapacityKw'
+       */
+      totalCapacityKw: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

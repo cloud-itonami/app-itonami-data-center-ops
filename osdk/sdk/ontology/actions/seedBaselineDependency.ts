@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace seedBaselineDependency {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    criticality: {
-      displayName: 'Criticality';
+    criticalityLevel: {
+      displayName: 'CriticalityLevel';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,17 +53,23 @@ export namespace seedBaselineDependency {
       nullable: false;
       type: 'string';
     };
-    isHealthy: {
-      displayName: 'IsHealthy';
+    isBaseline: {
+      displayName: 'IsBaseline';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastHealthCheck: {
-      displayName: 'LastHealthCheck';
+    lastTopologyUpdate: {
+      displayName: 'LastTopologyUpdate';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    nodeName: {
+      displayName: 'NodeName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     nodeType: {
       displayName: 'NodeType';
@@ -65,11 +77,23 @@ export namespace seedBaselineDependency {
       nullable: false;
       type: 'string';
     };
-    serviceName: {
-      displayName: 'ServiceName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reverseTopoDepth: {
+      displayName: 'ReverseTopoDepth';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +110,14 @@ export namespace seedBaselineDependency {
   };
 
   /**
-   * Initializes the dependency graph baseline by creating or updating dependency nodes from the seedBaseline lexicon, establishing the canonical service topology.
+   * Creates or updates a baseline dependency node marking it as part of the foundational dependency set.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly criticality: ActionParam.PrimitiveType<'string'>;
+    readonly criticalityLevel: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +127,19 @@ export namespace seedBaselineDependency {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isHealthy?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isBaseline?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastHealthCheck?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastTopologyUpdate?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly nodeName: ActionParam.PrimitiveType<'string'>;
 
     readonly nodeType: ActionParam.PrimitiveType<'string'>;
 
-    readonly serviceName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly reverseTopoDepth?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace seedBaselineDependency {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initializes the dependency graph baseline by creating or updating dependency nodes from the seedBaseline lexicon, establishing the canonical service topology.
+     * Creates or updates a baseline dependency node marking it as part of the foundational dependency set.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: seedBaselineDependency.Params,
@@ -132,29 +164,33 @@ export namespace seedBaselineDependency {
 }
 
 /**
- * Initializes the dependency graph baseline by creating or updating dependency nodes from the seedBaseline lexicon, establishing the canonical service topology.
+ * Creates or updates a baseline dependency node marking it as part of the foundational dependency set.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} criticality
+ * @param {ActionParam.PrimitiveType<"integer">} criticalityLevel
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isHealthy]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastHealthCheck]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isBaseline]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastTopologyUpdate]
+ * @param {ActionParam.PrimitiveType<"string">} nodeName
  * @param {ActionParam.PrimitiveType<"string">} nodeType
- * @param {ActionParam.PrimitiveType<"string">} serviceName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [reverseTopoDepth]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface seedBaselineDependency extends ActionDefinition<seedBaselineDependency.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'seedBaselineDependency';
-    description: 'Initializes the dependency graph baseline by creating or updating dependency nodes from the seedBaseline lexicon, establishing the canonical service topology.';
+    description: 'Creates or updates a baseline dependency node marking it as part of the foundational dependency set.';
     displayName: 'Seed Baseline Dependency';
     modifiedEntities: {
       DependencyNode: {

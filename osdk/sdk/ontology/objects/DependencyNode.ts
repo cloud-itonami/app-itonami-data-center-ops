@@ -16,16 +16,20 @@ import type {
 
 export namespace DependencyNode {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'criticality'
+    | 'criticalityLevel'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isHealthy'
-    | 'lastHealthCheck'
+    | 'isBaseline'
+    | 'lastTopologyUpdate'
+    | 'nodeName'
     | 'nodeType'
-    | 'serviceName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'reverseTopoDepth'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -35,15 +39,21 @@ export namespace DependencyNode {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Criticality'
+     *   display name: 'CriticalityLevel'
      */
-    readonly criticality: $PropType['string'] | undefined;
+    readonly criticalityLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -71,15 +81,21 @@ export namespace DependencyNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsHealthy'
+     *   display name: 'IsBaseline'
      */
-    readonly isHealthy: $PropType['boolean'] | undefined;
+    readonly isBaseline: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastHealthCheck'
+     *   display name: 'LastTopologyUpdate'
      */
-    readonly lastHealthCheck: $PropType['timestamp'] | undefined;
+    readonly lastTopologyUpdate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'NodeName'
+     */
+    readonly nodeName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +105,21 @@ export namespace DependencyNode {
     /**
      *   property status: active
      *
-     *   display name: 'ServiceName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly serviceName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReverseTopoDepth'
+     */
+    readonly reverseTopoDepth: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +162,7 @@ export interface DependencyNode extends $ObjectTypeDefinition {
     strictProps: DependencyNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DependencyNode';
-    description: 'A node in the service dependency graph representing a software service, database, or infrastructure component tracked by the dependency lexicons.';
+    description: 'A node in the global infrastructure dependency graph representing a service, component, or resource.';
     displayName: 'Dependency Node';
     icon: {
       type: 'blueprint';
@@ -143,10 +171,10 @@ export interface DependencyNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {};
     pluralDisplayName: '';
@@ -156,15 +184,21 @@ export interface DependencyNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Criticality'
+       *   display name: 'CriticalityLevel'
        */
-      criticality: $PropertyDef<'string', 'nullable', 'single'>;
+      criticalityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,15 +226,21 @@ export interface DependencyNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsHealthy'
+       *   display name: 'IsBaseline'
        */
-      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isBaseline: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastHealthCheck'
+       *   display name: 'LastTopologyUpdate'
        */
-      lastHealthCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastTopologyUpdate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'NodeName'
+       */
+      nodeName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,9 +250,21 @@ export interface DependencyNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ServiceName'
+       *   display name: 'OntologyVerificationState'
        */
-      serviceName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReverseTopoDepth'
+       */
+      reverseTopoDepth: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

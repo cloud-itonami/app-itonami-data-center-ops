@@ -17,30 +17,46 @@ import type {
 
 export namespace SlaAgreement {
   export type PropertyKeys =
-    | 'breachCount'
+    | 'availabilityTargetPct'
+    | 'canonicalTargetId'
+    | 'complianceStatus'
     | 'createdAt'
-    | 'currentUptimePct'
+    | 'currentAvailabilityPct'
     | 'egressPermitted'
     | 'entityId'
+    | 'evaluationWindowDays'
     | 'executionMode'
     | 'governanceStatus'
-    | 'latencyTargetMs'
-    | 'slaTier'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'slaCode'
+    | 'slaName'
     | 'updatedAt'
-    | 'uptimeTargetPct'
     | 'validationDigest';
 
   export interface Links {
-    readonly facilities: $SingleLinkAccessor<Facility>;
+    readonly governingFacility: $SingleLinkAccessor<Facility>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BreachCount'
+     *   display name: 'AvailabilityTargetPct'
      */
-    readonly breachCount: $PropType['integer'] | undefined;
+    readonly availabilityTargetPct: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComplianceStatus'
+     */
+    readonly complianceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +66,9 @@ export namespace SlaAgreement {
     /**
      *   property status: active
      *
-     *   display name: 'CurrentUptimePct'
+     *   display name: 'CurrentAvailabilityPct'
      */
-    readonly currentUptimePct: $PropType['double'] | undefined;
+    readonly currentAvailabilityPct: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +84,12 @@ export namespace SlaAgreement {
     /**
      *   property status: active
      *
+     *   display name: 'EvaluationWindowDays'
+     */
+    readonly evaluationWindowDays: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,27 +102,33 @@ export namespace SlaAgreement {
     /**
      *   property status: active
      *
-     *   display name: 'LatencyTargetMs'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly latencyTargetMs: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SlaTier'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly slaTier: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SlaCode'
+     */
+    readonly slaCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SlaName'
+     */
+    readonly slaName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UptimeTargetPct'
-     */
-    readonly uptimeTargetPct: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface SlaAgreement extends $ObjectTypeDefinition {
     strictProps: SlaAgreement.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SlaAgreement';
-    description: 'A service level agreement record tracking uptime, latency, and throughput commitments for a facility or service.';
+    description: 'A service level agreement governing availability, performance, and compliance targets for infrastructure services.';
     displayName: 'SLA Agreement';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface SlaAgreement extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      facilities: $ObjectMetadata.Link<Facility, false>;
+      governingFacility: $ObjectMetadata.Link<Facility, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,21 @@ export interface SlaAgreement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BreachCount'
+       *   display name: 'AvailabilityTargetPct'
        */
-      breachCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      availabilityTargetPct: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComplianceStatus'
+       */
+      complianceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +213,9 @@ export interface SlaAgreement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrentUptimePct'
+       *   display name: 'CurrentAvailabilityPct'
        */
-      currentUptimePct: $PropertyDef<'double', 'nullable', 'single'>;
+      currentAvailabilityPct: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +231,12 @@ export interface SlaAgreement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EvaluationWindowDays'
+       */
+      evaluationWindowDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,27 +249,33 @@ export interface SlaAgreement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LatencyTargetMs'
+       *   display name: 'OntologyVerificationState'
        */
-      latencyTargetMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SlaTier'
+       *   display name: 'RepositoryAnchorId'
        */
-      slaTier: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SlaCode'
+       */
+      slaCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SlaName'
+       */
+      slaName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UptimeTargetPct'
-       */
-      uptimeTargetPct: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

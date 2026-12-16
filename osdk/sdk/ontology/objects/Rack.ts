@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Facility } from './Facility.js';
 import type { PowerZone } from './PowerZone.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,37 +17,46 @@ import type {
 
 export namespace Rack {
   export type PropertyKeys =
-    | 'coolingClass'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currentPowerKw'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'occupiedSlots'
-    | 'powerZoneId'
+    | 'maxPowerKw'
+    | 'ontologyVerificationState'
+    | 'rackCode'
     | 'rackLabel'
-    | 'slotCount'
+    | 'rackUnitCount'
+    | 'repositoryAnchorId'
+    | 'temperatureCelsius'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly facility: $SingleLinkAccessor<Facility>;
-    readonly powerZones: PowerZone.ObjectSet;
+    readonly parentPowerZone: $SingleLinkAccessor<PowerZone>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CoolingClass'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coolingClass: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentPowerKw'
+     */
+    readonly currentPowerKw: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +84,21 @@ export namespace Rack {
     /**
      *   property status: active
      *
-     *   display name: 'OccupiedSlots'
+     *   display name: 'MaxPowerKw'
      */
-    readonly occupiedSlots: $PropType['integer'] | undefined;
+    readonly maxPowerKw: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PowerZoneId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly powerZoneId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RackCode'
+     */
+    readonly rackCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +108,21 @@ export namespace Rack {
     /**
      *   property status: active
      *
-     *   display name: 'SlotCount'
+     *   display name: 'RackUnitCount'
      */
-    readonly slotCount: $PropType['integer'] | undefined;
+    readonly rackUnitCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TemperatureCelsius'
+     */
+    readonly temperatureCelsius: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +165,8 @@ export interface Rack extends $ObjectTypeDefinition {
     strictProps: Rack.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Rack';
-    description: 'A physical rack unit within a facility housing compute nodes, network switches, and storage devices.';
-    displayName: 'Rack';
+    description: 'A physical rack unit within a facility power zone housing compute, storage, or network equipment.';
+    displayName: 'Server Rack';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +174,13 @@ export interface Rack extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      facility: $ObjectMetadata.Link<Facility, false>;
-      powerZones: $ObjectMetadata.Link<PowerZone, true>;
+      parentPowerZone: $ObjectMetadata.Link<PowerZone, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +189,21 @@ export interface Rack extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CoolingClass'
+       *   display name: 'CanonicalTargetId'
        */
-      coolingClass: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentPowerKw'
+       */
+      currentPowerKw: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +231,21 @@ export interface Rack extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OccupiedSlots'
+       *   display name: 'MaxPowerKw'
        */
-      occupiedSlots: $PropertyDef<'integer', 'nullable', 'single'>;
+      maxPowerKw: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PowerZoneId'
+       *   display name: 'OntologyVerificationState'
        */
-      powerZoneId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RackCode'
+       */
+      rackCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +255,21 @@ export interface Rack extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SlotCount'
+       *   display name: 'RackUnitCount'
        */
-      slotCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      rackUnitCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TemperatureCelsius'
+       */
+      temperatureCelsius: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

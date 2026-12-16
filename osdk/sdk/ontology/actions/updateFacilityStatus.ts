@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateFacilityStatus {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capacityKw: {
-      displayName: 'CapacityKw';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    currentUtilizationPct: {
+      displayName: 'CurrentUtilizationPct';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,17 +53,23 @@ export namespace updateFacilityStatus {
       nullable: false;
       type: 'string';
     };
+    facilityName: {
+      displayName: 'FacilityName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    lastAuditTimestamp: {
-      displayName: 'LastAuditTimestamp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     operationalStatus: {
       displayName: 'OperationalStatus';
@@ -70,6 +82,18 @@ export namespace updateFacilityStatus {
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    totalCapacityKw: {
+      displayName: 'TotalCapacityKw';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +110,14 @@ export namespace updateFacilityStatus {
   };
 
   /**
-   * Transitions a facility's operational status and records the audit timestamp, triggered by infrastructure monitoring events.
+   * Updates the operational status of a data center facility and records the transition timestamp.
    */
   export interface Params {
-    readonly capacityKw: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly currentUtilizationPct?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +127,19 @@ export namespace updateFacilityStatus {
 
     readonly facilityCode: ActionParam.PrimitiveType<'string'>;
 
+    readonly facilityName: ActionParam.PrimitiveType<'string'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastAuditTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly operationalStatus?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly region: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalCapacityKw?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace updateFacilityStatus {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions a facility's operational status and records the audit timestamp, triggered by infrastructure monitoring events.
+     * Updates the operational status of a data center facility and records the transition timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateFacilityStatus.Params,
@@ -132,29 +164,33 @@ export namespace updateFacilityStatus {
 }
 
 /**
- * Transitions a facility's operational status and records the audit timestamp, triggered by infrastructure monitoring events.
+ * Updates the operational status of a data center facility and records the transition timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} capacityKw
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} [currentUtilizationPct]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} facilityCode
+ * @param {ActionParam.PrimitiveType<"string">} facilityName
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastAuditTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} [operationalStatus]
  * @param {ActionParam.PrimitiveType<"string">} region
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [totalCapacityKw]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateFacilityStatus extends ActionDefinition<updateFacilityStatus.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateFacilityStatus';
-    description: "Transitions a facility's operational status and records the audit timestamp, triggered by infrastructure monitoring events.";
+    description: 'Updates the operational status of a data center facility and records the transition timestamp.';
     displayName: 'Update Facility Status';
     modifiedEntities: {
       Facility: {

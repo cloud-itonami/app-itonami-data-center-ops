@@ -17,15 +17,19 @@ import type {
 
 export namespace CoverageReport {
   export type PropertyKeys =
-    | 'coveragePct'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'dependencyCompletenessPct'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'gapCount'
-    | 'generatedBy'
+    | 'facilityCoveragePct'
+    | 'generatedAt'
     | 'governanceStatus'
-    | 'reportDate'
+    | 'ontologyVerificationState'
+    | 'reportCode'
+    | 'repositoryAnchorId'
+    | 'slaCompliancePct'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -37,15 +41,21 @@ export namespace CoverageReport {
     /**
      *   property status: active
      *
-     *   display name: 'CoveragePct'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coveragePct: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DependencyCompletenessPct'
+     */
+    readonly dependencyCompletenessPct: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +77,15 @@ export namespace CoverageReport {
     /**
      *   property status: active
      *
-     *   display name: 'GapCount'
+     *   display name: 'FacilityCoveragePct'
      */
-    readonly gapCount: $PropType['integer'] | undefined;
+    readonly facilityCoveragePct: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedBy'
+     *   display name: 'GeneratedAt'
      */
-    readonly generatedBy: $PropType['string'] | undefined;
+    readonly generatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +95,27 @@ export namespace CoverageReport {
     /**
      *   property status: active
      *
-     *   display name: 'ReportDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly reportDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReportCode'
+     */
+    readonly reportCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SlaCompliancePct'
+     */
+    readonly slaCompliancePct: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface CoverageReport extends $ObjectTypeDefinition {
     strictProps: CoverageReport.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CoverageReport';
-    description: 'A generated report summarizing monitoring and observability coverage across facilities, racks, and dependency nodes.';
+    description: 'A generated report summarizing infrastructure coverage, dependency completeness, and SLA compliance status.';
     displayName: 'Coverage Report';
     icon: {
       type: 'blueprint';
@@ -139,10 +167,10 @@ export interface CoverageReport extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       coveredFacilities: $ObjectMetadata.Link<Facility, true>;
@@ -154,15 +182,21 @@ export interface CoverageReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CoveragePct'
+       *   display name: 'CanonicalTargetId'
        */
-      coveragePct: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DependencyCompletenessPct'
+       */
+      dependencyCompletenessPct: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +218,15 @@ export interface CoverageReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GapCount'
+       *   display name: 'FacilityCoveragePct'
        */
-      gapCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      facilityCoveragePct: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedBy'
+       *   display name: 'GeneratedAt'
        */
-      generatedBy: $PropertyDef<'string', 'nullable', 'single'>;
+      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +236,27 @@ export interface CoverageReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReportDate'
+       *   display name: 'OntologyVerificationState'
        */
-      reportDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReportCode'
+       */
+      reportCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SlaCompliancePct'
+       */
+      slaCompliancePct: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

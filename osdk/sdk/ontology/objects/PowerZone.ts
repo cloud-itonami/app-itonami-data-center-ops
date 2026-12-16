@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { Facility } from './Facility.js';
 import type { Rack } from './Rack.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,24 +18,41 @@ import type {
 
 export namespace PowerZone {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'capacityKw'
     | 'createdAt'
     | 'currentLoadKw'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'feedSource'
     | 'governanceStatus'
-    | 'maxLoadKw'
+    | 'isCritical'
+    | 'ontologyVerificationState'
     | 'redundancyTier'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'zoneCode';
+    | 'zoneCode'
+    | 'zoneName';
 
   export interface Links {
-    readonly racks: $SingleLinkAccessor<Rack>;
+    readonly parentFacility: $SingleLinkAccessor<Facility>;
+    readonly racks: Rack.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapacityKw'
+     */
+    readonly capacityKw: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -68,27 +86,33 @@ export namespace PowerZone {
     /**
      *   property status: active
      *
-     *   display name: 'FeedSource'
-     */
-    readonly feedSource: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaxLoadKw'
+     *   display name: 'IsCritical'
      */
-    readonly maxLoadKw: $PropType['double'] | undefined;
+    readonly isCritical: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RedundancyTier'
      */
     readonly redundancyTier: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +131,12 @@ export namespace PowerZone {
      *   display name: 'ZoneCode'
      */
     readonly zoneCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ZoneName'
+     */
+    readonly zoneName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +167,7 @@ export interface PowerZone extends $ObjectTypeDefinition {
     strictProps: PowerZone.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PowerZone';
-    description: 'An electrical distribution zone within a facility that supplies power to a group of racks, with redundancy and load-balancing characteristics.';
+    description: 'A logical power distribution zone within a facility that groups racks by electrical supply path.';
     displayName: 'Power Zone';
     icon: {
       type: 'blueprint';
@@ -146,18 +176,31 @@ export interface PowerZone extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      racks: $ObjectMetadata.Link<Rack, false>;
+      parentFacility: $ObjectMetadata.Link<Facility, false>;
+      racks: $ObjectMetadata.Link<Rack, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapacityKw'
+       */
+      capacityKw: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,27 +234,33 @@ export interface PowerZone extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FeedSource'
-       */
-      feedSource: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaxLoadKw'
+       *   display name: 'IsCritical'
        */
-      maxLoadKw: $PropertyDef<'double', 'nullable', 'single'>;
+      isCritical: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RedundancyTier'
        */
       redundancyTier: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +279,12 @@ export interface PowerZone extends $ObjectTypeDefinition {
        *   display name: 'ZoneCode'
        */
       zoneCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ZoneName'
+       */
+      zoneName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.PowerZone';
     status: 'ACTIVE';
